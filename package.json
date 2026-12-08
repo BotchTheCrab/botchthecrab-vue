@@ -6,8 +6,8 @@
   "author": "Adam Alexander aka Botch the Crab <Adam@BotchTheCrab.com> (http://www.BotchTheCrab.com)",
   "license": "ISC",
   "dependencies": {
-    "@fancyapps/fancybox": "^3.5.7",
     "bootstrap": "^3.1.1",
+    "fancybox": "2.1.5",
     "jquery": "^1.11.0",
     "jquery-touchswipe": "^1.6.19",
     "jquery-ui": "^1.10.4",
