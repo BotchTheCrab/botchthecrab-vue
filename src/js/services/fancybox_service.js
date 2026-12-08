@@ -13,10 +13,7 @@ var fancyBoxDefaults = {
   padding: 20
 }
 
-var fancyBoxSwipeInitialized = false;
-
 module.exports = {
-  // initFancyBoxSwipe: initFancyBoxSwipe,
   buildFancyboxPopIcon: buildFancyboxPopIcon,
   initFancyBox: initFancyBox,
   openBoxArt: openBoxArt,
@@ -26,28 +23,6 @@ module.exports = {
 };
 
 ////////////
-
-/* function initFancyBoxSwipe() {
-  if (!fancyBoxSwipeInitialized) {
-    fancyBoxSwipeInitialized = true;
-
-    $('body').on('swipe', {
-      swipeLeft:function(event, direction, distance, duration, fingerCount){
-        $('.fancybox-next').trigger('click');
-      },
-      swipeRight:function(event, direction, distance, duration, fingerCount){
-        $('.fancybox-prev').trigger('click');
-      },
-      threshold:100
-    });
-
-  }
-} */
-
-/* function clearFancyBoxSwipe() {
-  $('body').off('swipe');
-  fancyBoxSwipeInitialized = false;
-} */
 
 function buildFancyboxPopIcon(href) {
   return '<div class="fancybox-download" title="open image in new window">' +
@@ -88,7 +63,6 @@ function initFancyBox() {
         this.title += links;
       }
     },
-    // afterLoad: initFancyBoxSwipe
   }, fancyBoxDefaults));
 
   // techspecs
@@ -112,7 +86,6 @@ function initFancyBox() {
         this.title += links;
       }
     },
-    // afterLoad: initFancyBoxSwipe
   }, fancyBoxDefaults));
 
   // instructions
@@ -136,7 +109,6 @@ function initFancyBox() {
         this.title += links;
       }
     },
-    // afterLoad: initFancyBoxSwipe
   }, fancyBoxDefaults));
 
 }

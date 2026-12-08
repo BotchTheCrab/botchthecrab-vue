@@ -88,7 +88,6 @@
   			<ul>
   				<li><a href="http://mmenu.frebsite.nl/" target="mmenu">mmenu</a> - site navigation</li>
   				<li><a href="http://fancyapps.com/fancybox/" target="fancybox">fancyBox</a> - box art modals</li>
-          <li><a href="http://labs.rampinteractive.co.uk/touchSwipe/demos/" target="touchswipe">TouchSwipe</a> - swipe effects</li>
   				<li><a href="https://codepen.io/markhillard/pen/Hjcwu" target="audioplayer">Responsive Audio Player by Mark Hillard</a></li>
   			</ul>
 
