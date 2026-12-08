@@ -195,7 +195,7 @@
   ];
 
 
-  module.exports = {
+  export default {
 
     props: ['currentRoute'],
 
@@ -211,7 +211,7 @@
 
       $(document).ready(function() {
 
-        vm.btcMenu = new Mmenu('#menu', {
+        vm.btcMenu = new window.Mmenu('#menu', {
           navbar: {
             add: true,
             title: "Botch the Crab",

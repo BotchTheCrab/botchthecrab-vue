@@ -101,6 +101,7 @@ const styleConfig = {
   entry: {
     cassette: './src/sass/cassette.scss',
     dependencies: [
+      './node_modules/mmenu-js/dist/mmenu.css',
       './node_modules/bootstrap/dist/css/bootstrap.css',
       './node_modules/jquery-ui/dist/themes/smoothness/jquery-ui.css',
       './node_modules/fancybox/dist/css/jquery.fancybox.css'

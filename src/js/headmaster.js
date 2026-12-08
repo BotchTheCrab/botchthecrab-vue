@@ -1,4 +1,7 @@
 
+require('mmenu-js/dist/mmenu.polyfills.js');
+require('mmenu-js/dist/mmenu.js');
+
 require('fancybox/dist/js/jquery.fancybox.cjs.js')(window.jQuery);
 
 // READY
