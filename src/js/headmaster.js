@@ -1,3 +1,7 @@
+var Vue = require('vue').default;
+var VueRouter = require('vue-router');
+window.Vue = Vue;
+Vue.use(VueRouter);
 
 require('mmenu-js/dist/mmenu.polyfills.js');
 require('mmenu-js/dist/mmenu.js');
@@ -23,10 +27,6 @@ $(document).ready(function() {
 
   // ARCHIVE ... or GLOBAL COMPONENTS ?
   var fancyboxService = require('services/fancybox_service.js');
-
-
-  // Vue Router
-  Vue.use(VueRouter);
 
   // GLOBAL COMPONENTS
   var globalService = require('services/global_service');

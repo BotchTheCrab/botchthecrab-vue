@@ -29,6 +29,9 @@ const scriptConfig = {
     publicPath: '/'
   },
   resolve: {
+    alias: {
+      'vue$': 'vue/dist/vue.esm.js'
+    },
     extensions: ['.js', '.vue'],
     modules: [path.resolve(root, 'src/js'), 'node_modules']
   },
