@@ -1,6 +1,10 @@
 
+require('fancybox/dist/js/jquery.fancybox.cjs.js')(window.jQuery);
+
 // READY
 $(document).ready(function() {
+
+  window._ = require('underscore');
 
   // Initialize Firebase
   var firebaseConfig = {

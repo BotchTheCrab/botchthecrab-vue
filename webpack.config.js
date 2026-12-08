@@ -102,25 +102,48 @@ const styleConfig = {
     cassette: './src/sass/cassette.scss',
     dependencies: [
       './node_modules/bootstrap/dist/css/bootstrap.css',
-      './node_modules/jquery-ui/dist/themes/smoothness/jquery-ui.css'
+      './node_modules/jquery-ui/dist/themes/smoothness/jquery-ui.css',
+      './node_modules/fancybox/dist/css/jquery.fancybox.css'
     ]
   },
   output: {
-    path: path.resolve(root, 'deploy/css'),
-    filename: '[name].js',
+    path: path.resolve(root, 'deploy'),
+    filename: 'css/[name].js',
     publicPath: '/'
   },
   module: {
     rules: [
       {
         test: /\.css$/,
-        use: [
-          MiniCssExtractPlugin.loader,
+        oneOf: [
           {
-            loader: 'css-loader',
-            options: { url: false }
+            include: path.resolve(root, 'node_modules/fancybox/dist/css'),
+            use: [
+              MiniCssExtractPlugin.loader,
+              {
+                loader: 'css-loader',
+                options: { url: true }
+              }
+            ]
+          },
+          {
+            use: [
+              MiniCssExtractPlugin.loader,
+              {
+                loader: 'css-loader',
+                options: { url: false }
+              }
+            ]
           }
         ]
+      },
+      {
+        test: /\.(gif|png)$/,
+        include: path.resolve(root, 'node_modules/fancybox/dist/img'),
+        type: 'asset/resource',
+        generator: {
+          filename: 'images/fancybox/[name][ext]'
+        }
       },
       {
         test: /\.scss$/,
@@ -137,7 +160,7 @@ const styleConfig = {
   },
   plugins: [
     new RemoveEmptyScriptsPlugin(),
-    new MiniCssExtractPlugin({ filename: '[name].css' })
+    new MiniCssExtractPlugin({ filename: 'css/[name].css' })
   ],
   optimization: {
     minimizer: ['...', new CssMinimizerPlugin()]

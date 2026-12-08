@@ -58,7 +58,7 @@
       	top: 40%;
       	width: 36px;
       	height: 34px;
-      	background-image: url(/fancybox/source/fancybox_sprite.png);
+      	background-image: url(/images/fancybox/fancybox_sprite.png);
       	opacity: 0.3;
       }
       @media (max-width: variables.$bootstrap-xs-max) {

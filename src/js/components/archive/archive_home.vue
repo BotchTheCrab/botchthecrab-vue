@@ -139,7 +139,7 @@
   			<div><a href="/tags">Browse Post Tags</a></div>
   		</div>
       <div class="quicklink col-sm-6" id="quicklinks-legacy">
-        <a href="https://www.idwpublishing.com/product/5652" target="legacy"><img src="/archive/images/home/tf-legacy.jpg" /><br/><i>Transformers Legacy:<br />The Art of Transformers Packaging</i></a>
+        <a href="https://www.amazon.com/Transformers-Legacy-Celebration-Package-Art/dp/1613779437/" target="legacy"><img src="/archive/images/home/tf-legacy.jpg" /><br/><i>Transformers Legacy:<br />The Art of Transformers Packaging</i></a>
   		</div>
   	</div>
 
