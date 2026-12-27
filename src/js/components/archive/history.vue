@@ -17,8 +17,10 @@
   #toc,
   #TemplateUserinfo,
   #history-import center,
-  #history-import h4,
   #history-import h3,
+  #history-import h4,
+  #history-import h5,
+  #history-import p br:first-child,
   .editsection,
   .magnify,
   .autonumber,
@@ -146,17 +148,17 @@
 
       getBoxArtHistory: function() {
 
-        var boxArtUrl = "https://tfwiki.net/w2/index.php?title=Package_art&action=render";
-        var corsProxy = "https://api.allorigins.win/get?url=";
+        $.getJSON("/history-feed", function (data) {
+            var markup = data && data.parse && data.parse.text && data.parse.text["*"];
 
-        $.getJSON(corsProxy + encodeURIComponent(boxArtUrl), function (data) {
-            var markup = data && data.contents;
+            // strip out edit links
+            markup = markup.replace(/<span\b[^>]*\bclass="[^"]*\beditsection\b[^"]*"[^>]*>[\s\S]*?<\/span>/gi, '');
 
             var startingIndexMarker = '<div class="thumb tright">';
             var startingIndex = markup.indexOf(startingIndexMarker);
 
-            var endingIndexMarker = '<h3> <span class="mw-headline" id="Generation_2"><i>Generation 2</i></span></h3>';
-            var endingIndex = markup.indexOf(endingIndexMarker);
+            var endingMatch = markup.match(/<h3.+(Generation 2).*<\/h3>/);
+            var endingIndex = endingMatch ? endingMatch.index : -1;
 
             if (startingIndex < 0 || endingIndex < 0) {
               console.error("Unable to find starting/ending indices.");
@@ -166,34 +168,35 @@
 
             var historyMarkup = markup.substring(startingIndex, endingIndex);
 
+            // preface local image paths with tfwiki.net
             historyMarkup = historyMarkup.replace(
               /src="\//g,
               'src="https://tfwiki.net/'
             );
 
+            // preface local URLs with tfwiki.net
             historyMarkup = historyMarkup.replace(
-              / href=/g,
-              ' target="tfwiki" href='
+              / href="\//g,
+              ' target="tfwiki" href="https://tfwiki.net/'
             );
 
+            // remove image widths
             historyMarkup = historyMarkup.replace(/ width="\d+"/g, '');
             historyMarkup = historyMarkup.replace(/ height="\d+"/g, '');
 
+            // replace certain box art links with local links
             historyMarkup = historyMarkup.replace(
               'https://tfwiki.net/wiki/File:G1_OptimusPrime_boxart.jpg',
               '/postings?search=optimus%20prime'
             );
-
             historyMarkup = historyMarkup.replace(
               'https://tfwiki.net/wiki/File:Thunderwingboxart.jpg',
               '/postings?search=thunderwing'
             );
-
             historyMarkup = historyMarkup.replace(
               'https://tfwiki.net/wiki/File:G1_1984_backofboxbattle.jpg',
               '/archive/boxbattles'
             );
-
             historyMarkup = historyMarkup.replace(
               'https://tfwiki.net/wiki/File:SpaceshotAngry.jpg',
               '/archive/boxbattles'

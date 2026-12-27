@@ -3,10 +3,16 @@ const {getDatabaseWithUrl} = require('firebase-admin/database');
 const {logger} = require('firebase-functions/logger');
 const {onRequest} = require('firebase-functions/https');
 const {createRssFeed, getOrFetchRssFeed, matchesIfNoneMatch} = require('./rss');
+const {createHistoryFeedHandler} = require('./history');
 
 const app = initializeApp();
 const database = getDatabaseWithUrl('https://botch-the-crab.firebaseio.com', app);
 const postLimit = 8;
+
+exports.historyFeed = onRequest(
+  {region: 'us-central1'},
+  createHistoryFeedHandler(logger)
+);
 
 exports.rssFeed = onRequest({region: 'us-central1'}, async (request, response) => {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
