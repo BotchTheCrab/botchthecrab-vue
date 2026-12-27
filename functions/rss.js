@@ -60,11 +60,15 @@ function createRssFeed(postings) {
     const postingUrl = `${siteUrl}/posting/${postingId}`;
     const description = getFirstParagraph(posting.content);
     const imageUrl = getFirstImage(posting.content);
+    const htmlDescription = [
+      imageUrl ? `<img src="${escapeXml(imageUrl)}" alt="" />` : '',
+      description
+    ].join('');
 
     return [
       '<item>',
       `<title>${escapeXml(posting.title)}</title>`,
-      `<description><![CDATA[${escapeCdata(description)}]]></description>`,
+      `<description><![CDATA[${escapeCdata(htmlDescription)}]]></description>`,
       `<link>${postingUrl}</link>`,
       `<guid isPermaLink="true">${postingUrl}</guid>`,
       `<pubDate>${formatPubDate(posting.posted)}</pubDate>`,
