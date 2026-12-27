@@ -152,6 +152,10 @@
         <router-link v-bind:to="{ name: 'posting', params: { postingId: posting.postingId } }">{{ posting.title }}</router-link>
       </div>
 
+      <div class="post-details">
+        <span class="post-timestamp"><label>Posted:</label> {{ formatPosted(posting.posted) }}</span><span class="post-reply-count" v-if="posting.replyCount > 0"><router-link v-bind:to="{ name: 'posting', params: { postingId: posting.postingId, scrollTo: 'replies' } }">{{ posting.replyCount }} {{ posting.replyCount === 1 ? "Reply" : "Replies" }}</router-link></span>
+      </div>
+
       <div class="post-body-full" v-html="posting.blurb"></div>
 
       <p class="post-body-trimmed" v-if="posting.blurb.length !== posting.content.length">
@@ -181,6 +185,8 @@
   var numPostingsDisplayed = 0;
   var numPostingsPerLoad = 5;
 
+  var repliesStore = null;
+
   var TransformersBoxArtArchiveCategoryId = 2;
 
   module.exports = {
@@ -199,7 +205,7 @@
 
     beforeMount() {
       vm = this;
-      this.getPostingsStore();
+      this.initArchiveHome();
     },
 
     mounted() {
@@ -208,13 +214,40 @@
 
     methods: {
 
-      getPostingsStore: function() {
-        blogService.getAllPostings().then(function(allPostings) {
-          postingsStore = _.chain(allPostings).filter(function(posting) {
-            return posting.categoryIds.indexOf(TransformersBoxArtArchiveCategoryId) !== -1;
-          }).sortBy(allPostings, 'posted').reverse().value();
+      initArchiveHome: function() {
+
+        var postingsRequest = $.Deferred(function(deferred) {
+          blogService.getAllPostings().then(function(allPostings) {
+
+            const archivePostings = _.chain(allPostings).filter(function(posting) {
+              return posting.categoryIds.indexOf(TransformersBoxArtArchiveCategoryId) !== -1;
+            }).sortBy(allPostings, 'posted').reverse().value();
+
+            deferred.resolve(archivePostings);
+          });
+        }).promise();
+
+        var repliesRequest = $.Deferred(function(deferred) {
+          blogService.getAllReplies().then(function(allReplies) {
+            deferred.resolve(allReplies);
+          });
+        }).promise();
+
+        $.when(postingsRequest, repliesRequest).done(function(postingsResponse, repliesResponse) {
+          postingsStore = _.sortBy(postingsResponse, 'posted').reverse();
+
+          repliesStore = _.groupBy(repliesResponse, 'postingId');
+
+          _.each(repliesStore, function(reply, postingId) {
+            var matchingPosting = _.findWhere(postingsStore, { postingId: Number(postingId) });
+            if (matchingPosting) {
+              matchingPosting.replyCount = reply.length;
+            }
+          });
+
           vm.loadInitialPostings();
         });
+
       },
 
       loadInitialPostings: function() {
@@ -240,6 +273,10 @@
           vm.postings.push(posting);
         });
         numPostingsDisplayed = newPostingTally;
+      },
+
+      formatPosted: function(posted) {
+        return globalService.formatPosted(posted);
       },
 
       submitSearch: function() {
