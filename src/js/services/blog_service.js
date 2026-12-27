@@ -206,18 +206,15 @@ function uploadPostingImage(fileData) {
 }
 
 function createPostReply(posting, replyData) {
-
-  var getCurrentReplies = getAllReplies(true).then(function(response) {
-    return response.val();
-  });
-
   var getTrace = $.get('https://www.cloudflare.com/cdn-cgi/trace').then(function(response) {
-    var ipRegex = /[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}/
-    return response.match(ipRegex)[0];
+    var ipRegex = /[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}/;
+    var ipMatch = response.match(ipRegex);
+    return ipMatch ? ipMatch[0] : '';
   });
 
-  return $.when(getCurrentReplies, getTrace).done(function(repliesStore, ipAddress) {
-
+  return Promise.all([getAllReplies(true), getTrace]).then(function(results) {
+    var repliesStore = results[0];
+    var ipAddress = results[1];
     var newReplyIndex = repliesStore.length;
 
     var newReply = {
@@ -308,13 +305,14 @@ function createPostReply(posting, replyData) {
         notificationEmailRequests.push(newMailRequest);
       });
 
-      return $.when(notificationEmailRequests);
-
-    }, function(error) {
-      console.error(error);
-      window.alert("There was an error attempting to submit your reply.");
-      return error;
+      return Promise.all(notificationEmailRequests).then(function() {
+        return newReply;
+      });
     });
+  }).catch(function(error) {
+    console.error(error);
+    window.alert("There was an error attempting to submit your reply.");
+    throw error;
   });
 
 }
