@@ -14,16 +14,16 @@
   },
   "hosting": {
     "public": "deploy",
+    "redirects": [
+      {
+        "source": "/rssxml.asp",
+        "destination": "/feed.xml",
+        "type": 301
+      }
+    ],
     "rewrites": [
       {
         "source": "/feed.xml",
-        "function": {
-          "functionId": "rssFeed",
-          "region": "us-central1"
-        }
-      },
-      {
-        "source": "/rssxml.asp",
         "function": {
           "functionId": "rssFeed",
           "region": "us-central1"
