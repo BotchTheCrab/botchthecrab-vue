@@ -79,7 +79,7 @@
 
   			<div>The site's mascot, <a href="/about/botch" class="standout">Botch the Crab</a>, is the alter-ego of <a href="/about/adam" class="standout">Adam Alexander</a>, a <a href="/images/about/adam/adam-alexander-resume-2023.pdf" target="resume">front-end web developer</a>, <a href="/about/music">prog rock musician</a>, and (obviously) a Transformers fan.</div>
 
-  			<div>This site is also <a href="/postings">Adam's blog</a>. Just scroll down to start reading, or search the entire site below.</div>
+			<div>This site is also <a href="/postings?tag=Personal">Adam's personal blog</a>. Just scroll down to start reading, or search the entire site below.</div>
 
   			<form id="home-search-form" @submit.prevent="submitSearch">
   				<div>

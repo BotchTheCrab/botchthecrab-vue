@@ -81,7 +81,7 @@
 
     <div v-if="!postingsReady">Loading ...</div>
 
-    <div v-if="postingsReady && query.search && postings.length === 0">No matching posts</div>
+    <div v-if="postingsReady && (query.search || query.tagId || query.invalidTag) && postings.length === 0">No matching posts</div>
 
     <div class="postings-sort" v-if="postingsReady && query.search && postings.length > 0">
       <label>Sort By:</label>
@@ -193,23 +193,54 @@
       },
 
       parseQuery: function() {
-        vm.query = this.$route.query || {};
+        var routeQuery = vm.$route.query || {};
+
+        vm.query = _.extend({}, routeQuery);
         vm.query.search = vm.query.search || '';
         vm.query.scope = vm.query.scope || 'site';
-
-        if (vm.query.tag) {
-          vm.postingsSortMethod = 'date';
-
-          return blogService.getAllTags().then(function(allTags) {
-            var matchingTag = _.findWhere(allTags, { text: vm.query.tag });
-            vm.query.tagId = matchingTag.tagId;
-          });
-        }
-
         vm.query.newSearch = String((vm.query && vm.query.search) || '');
         vm.query.newScope = String((vm.query && vm.query.scope) || 'site');
 
-        return Promise.resolve();
+        var hasTagId = Object.prototype.hasOwnProperty.call(routeQuery, 'tagId');
+        var hasTag = Object.prototype.hasOwnProperty.call(routeQuery, 'tag');
+
+        if (!hasTagId && !hasTag) {
+          return Promise.resolve();
+        }
+
+        return blogService.getAllTags().then(function(allTags) {
+          var matchingTag = null;
+
+          if (hasTagId) {
+            matchingTag = _.find(allTags, function(tag) {
+              return Number(tag.tagId) === Number(routeQuery.tagId);
+            });
+
+            if (matchingTag) {
+              vm.query.tagId = Number(matchingTag.tagId);
+              vm.query.tagText = matchingTag.text;
+            } else {
+              vm.query.tagId = null;
+              vm.query.invalidTag = true;
+            }
+
+            vm.query.requestedTagId = routeQuery.tagId;
+            return;
+          }
+
+          matchingTag = _.find(allTags, function(tag) {
+            return tag.text === routeQuery.tag;
+          });
+
+          if (matchingTag) {
+            vm.query.tagId = Number(matchingTag.tagId);
+            vm.query.tagText = matchingTag.text;
+            vm.query.requestedTag = routeQuery.tag;
+          } else {
+            vm.query.invalidTag = true;
+            vm.query.requestedTag = routeQuery.tag;
+          }
+        });
       },
 
       setPageTitle: function() {
@@ -221,14 +252,32 @@
           globalService.setOfficeDocumentTitle(vm.pageTitle);
 
         } else if (tagId) {
-          blogService.getAllTags().then(function(allTags) {
-            var matchingTag = _.findWhere(allTags, { tagId: tagId });
-            if (matchingTag && matchingTag.text) {
-              vm.pageTitle = `Posts tagged ${matchingTag.text}`;
-              globalService.setOfficeDocumentTitle(vm.pageTitle);
-            }
-          });
+          if (vm.query.requestedTag === 'Personal' && vm.query.tagText === 'Personal') {
+            vm.pageTitle = "Adam's Blog";
+            globalService.setOfficeDocumentTitle(vm.pageTitle);
+          } else if (vm.query.tagText) {
+            vm.pageTitle = `Posts tagged ${vm.query.tagText}`;
+            globalService.setOfficeDocumentTitle(vm.pageTitle);
+          } else {
+            blogService.getAllTags().then(function(allTags) {
+              var matchingTag = _.find(allTags, function(tag) {
+                return Number(tag.tagId) === tagId;
+              });
+              if (matchingTag && matchingTag.text) {
+                vm.pageTitle = `Posts tagged ${matchingTag.text}`;
+                globalService.setOfficeDocumentTitle(vm.pageTitle);
+              }
+            });
+          }
 
+        } else if (vm.query.invalidTag) {
+          var invalidTagName = vm.query.requestedTag;
+          if (invalidTagName) {
+            vm.pageTitle = `Posts tagged ${invalidTagName}`;
+          } else {
+            vm.pageTitle = `Posts tagged ${vm.query.requestedTagId}`;
+          }
+          globalService.setOfficeDocumentTitle(vm.pageTitle);
         } else {
           vm.pageTitle = "Adam's Blog and Archive Updates";
           globalService.setOfficeDocumentTitle(vm.pageTitle);
@@ -342,14 +391,19 @@
         postingsStore = null;
         numPostingsDisplayed = 0;
 
-        vm.postingsSortMethod = cookiesService.readCookie('postings-sort') || 'weight';
+        if (vm.query.search) {
+          vm.postingsSortMethod = cookiesService.readCookie('postings-sort') || 'weight';
+        } else {
+          vm.postingsSortMethod = 'posted';
+        }
 
         vm.postings = [];
 
-        var queryKeys = _.keys(vm.query);
-
-        if (vm.query && (vm.query.search || vm.query.tagId)) {
-
+        if (vm.query.invalidTag) {
+          postingsStore = [];
+          vm.totalPostings = 0;
+          vm.postingsReady = true;
+        } else {
           var postingsRequest = $.Deferred(function(deferred) {
             blogService.getAllPostings().then(function(allPostings) {
               deferred.resolve(allPostings);
@@ -379,15 +433,13 @@
             vm.postingsReady = true;
           });
 
-        } else {
+        }
 
-          vm.postingsReady = true;
-
+        if (!vm.query.search) {
           window.setTimeout(() => {
             $('#keywords').focus();
           }, 500);
         }
-
       },
 
       filterPostings: function() {
@@ -464,11 +516,6 @@
           postingsStore = _.filter(postingsStore, function(posting) {
             return Array.isArray(posting.tagIds) && posting.tagIds.indexOf(tagId) !== -1;
           });
-
-        } else {
-          // nothing to show
-
-          postingsStore = [];
 
         }
 
