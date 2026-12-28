@@ -5,11 +5,5 @@ service cloud.firestore {
       allow read, update, delete: if false;
       allow create: if false;
     }
-
-    match /mail/{mail} {
-      allow read, update: if false;
-      allow create: if request.resource.data.fromBTC == true;
-      allow delete: if true;
-    }
   }
 }
