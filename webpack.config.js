@@ -24,8 +24,8 @@ const scriptConfig = {
   name: 'scripts',
   entry: './src/js/headmaster.js',
   output: {
-    path: path.resolve(root, 'deploy/js'),
-    filename: 'ramhorn.js',
+    path: path.resolve(root, 'deploy'),
+    filename: 'js/ramhorn.js',
     publicPath: '/'
   },
   resolve: {
@@ -90,7 +90,7 @@ const scriptConfig = {
   },
   plugins: [
     new VueLoaderPlugin(),
-    new MiniCssExtractPlugin({ filename: '../css/components.css' })
+    new MiniCssExtractPlugin({ filename: 'css/components.css' })
   ],
   optimization: {
     minimize: true,

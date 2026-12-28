@@ -2,12 +2,24 @@ const {initializeApp} = require('firebase-admin/app');
 const {getDatabaseWithUrl} = require('firebase-admin/database');
 const {logger} = require('firebase-functions/logger');
 const {onRequest} = require('firebase-functions/https');
+const {onValueCreated} = require('firebase-functions/database');
 const {createRssFeed, getOrFetchRssFeed, matchesIfNoneMatch} = require('./rss');
 const {createHistoryFeedHandler} = require('./history');
+const {createReplyNotificationHandler} = require('./replyNotifications');
 
 const app = initializeApp();
 const database = getDatabaseWithUrl('https://botch-the-crab.firebaseio.com', app);
 const postLimit = 8;
+
+exports.replyNotifications = onValueCreated(
+  {
+    ref: '/blog/replies/{replyId}',
+    instance: 'botch-the-crab',
+    region: 'us-central1',
+    secrets: ['RESEND_API_KEY'],
+  },
+  createReplyNotificationHandler(database)
+);
 
 exports.historyFeed = onRequest(
   {region: 'us-central1'},

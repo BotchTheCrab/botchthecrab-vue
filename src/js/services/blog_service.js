@@ -237,77 +237,7 @@ function createPostReply(posting, replyData) {
     replyUpdate['blog/replies/' + newReplyIndex] = newReply;
 
     return firebase.database().ref().update(replyUpdate).then(function(response) {
-
-      // get list of every commenter who requested reply notifications
-      var notificationRecipients = _.chain(repliesStore)
-        .where({ postingId: posting.postingId, notify: true })
-        .filter(function(reply) {
-          var email = reply.email.toLowerCase();
-          return email !== 'botch@botchthecrab.com' && email !== replyData.email;
-        })
-        .map(function(reply) {
-          return reply.email.toLowerCase();
-        })
-        .unique()
-        .value();
-      notificationRecipients.unshift('botch@botchthecrab.com');
-
-      var notificationEmailRequests = [];
-
-      _.each(notificationRecipients, function(recipient) {
-
-        var newMailDocument = {
-          to: recipient,
-          message: {
-            subject: 'New Comment for "' + posting.title +  '" [BotchTheCrab.com]',
-            html: '<p>' +
-                    '<b>' + replyData.poster + '</b> ' +
-                    (replyData.website ? '[<a href="' + replyData.website + '">' + replyData.website + '</a>] ' : '') +
-                    'wrote the following on ' + newReply.posted + ':<br />' +
-                  '</p>' +
-                  '<p>' + newReply.content.replace(/\n/g, '<br/>') + '</p>' +
-                  '<p>' +
-                    '<a href="https://botchthecrab.com/posting/' + posting.postingId + '">View posting</a>' +
-                  '</p>' +
-                  '<hr style="margin: 2em 0 1em" />' +
-                  '<p>' +
-                    '<i>To unsubscribe to comments from this post, reply back with the word "Unsubscribe" and Botch will adjust your notification settings.</i>' +
-                  '</p>'
-          },
-          fromBTC: true
-        };
-
-        var newMailRequest = firebase.firestore().collection('mail').add(newMailDocument)
-          .then(function (docRef) {
-            console.log("Document written with ID: ", docRef.id);
-
-            // delete this document
-            /*
-            window.setTimeout(function() {
-
-              firebase.firestore().collection('mail').doc(docRef.id).delete().then(function(response) {
-                console.log("Document " + docRef.id + " deleted");
-              })
-              .catch(function(error) {
-                console.log("Could not delete new document");
-              });
-
-            }, 2000);
-            */
-
-            return newReply;
-          })
-          .catch(function (error) {
-            console.error("Error adding document: ", error);
-            return error;
-          });
-
-        notificationEmailRequests.push(newMailRequest);
-      });
-
-      return Promise.all(notificationEmailRequests).then(function() {
-        return newReply;
-      });
+      return newReply;
     });
   }).catch(function(error) {
     console.error(error);
